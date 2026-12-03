@@ -14,8 +14,8 @@ from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.exception_handlers import http_exception_handler
 
-from typing import Literal
-from pydantic import BaseModel, ValidationError
+from typing import Annotated, Literal
+from pydantic import AfterValidator, BaseModel, ValidationError
 from enum import StrEnum
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -189,33 +189,24 @@ async def custom_http_exception_handler(request: Request, exc: HTTPException):
     return await http_exception_handler(request, exc)
 
 
+def validate_game_id(game_id: str) -> str:
+    if game_id != "all" and game_id not in GameRegistry.supported_game_ids():
+        raise ValueError("Unsupported game ID")
+    return game_id
+
+
 # メタデータの一覧を返す
 @app.get("/replays")
 def get_replays(
     request: Request,
-    game_id: str = "all",
+    game_id: Annotated[str, AfterValidator(validate_game_id)] = "all",
     category: Literal[
         "all", "score_run", "no_bomb", "no_miss", "clear", "others"
     ] = "all",
-    optional_tag: str = "",
+    optional_tag: Annotated[str, Query(max_length=OPTIONAL_TAG_LENGTH_LIMIT)] = "",
     order: Literal["desc", "asc"] = "asc",
-    page: int = -1,
+    page: Annotated[int, Query(ge=-1, le=MAX_PAGINATION_PAGES)] = -1,
 ):
-    if game_id != "all" and game_id not in GameRegistry.supported_game_ids():
-        logger.info(f"Received replay request with invalid game_id: {game_id}")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-
-    if page < -1:
-        logger.info(
-            f"Invalid page: negative value {page} is not allowed. only -1 is allowed in negative value."
-        )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-    if page > MAX_PAGINATION_PAGES:
-        logger.info(
-            f"Invalid page: received {page}, but maximum allowed is {MAX_PAGINATION_PAGES}."
-        )
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-
     try:
         result = Usecase.select_replays(
             game_id=game_id,
@@ -233,20 +224,16 @@ def get_replays(
 
 @app.get("/replays/count")
 def count_replays(
-    game_id: str = "all",
+    game_id: Annotated[str, AfterValidator(validate_game_id)] = "all",
     category: Literal[
         "all", "score_run", "no_bomb", "no_miss", "clear", "others"
     ] = "all",
-    optional_tag: str = "",
+    optional_tag: Annotated[str, Query(max_length=OPTIONAL_TAG_LENGTH_LIMIT)] = "",
     uploaded_date_since: datetime = Query(
         default=datetime(1970, 1, 1, tzinfo=ZoneInfo("Asia/Tokyo"))
     ),
     uploaded_date_until: datetime = Query(default=datetime.now(ZoneInfo("Asia/Tokyo"))),
 ):
-    if game_id != "all" and game_id not in GameRegistry.supported_game_ids():
-        logger.info(f"Received replay request with invalid game_id: {game_id}")
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST)
-
     try:
         result = Usecase.count_replays(game_id, category, optional_tag)
     except Exception as e:
@@ -301,13 +288,13 @@ def get_replays_replay_id_file(replay_id: int):
 def post_replays(
     request: Request,
     replay_file: UploadFile,
-    user_name=Form(),
-    upload_comment=Form(),
+    user_name: Annotated[str, Form(max_length=USERNAME_LENGTH_LIMIT)],
+    upload_comment: Annotated[str, Form(max_length=UPLOAD_COMMENT_LENGTH_LIMIT)],
+    optional_tag: Annotated[str, Form(max_length=OPTIONAL_TAG_LENGTH_LIMIT)],
     delete_password=Form(),
     category: Literal["score_run", "no_bomb", "no_miss", "clear", "others"] = Form(
         "others"
     ),
-    optional_tag=Form(),
     recaptcha_token=Form(),
 ):
     if (client_ip := get_client_ip(request)) is None:
@@ -315,33 +302,8 @@ def post_replays(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="validation error",
         )
-    if len(user_name) > USERNAME_LENGTH_LIMIT:
-        logger.exception(
-            f"user_name length exceeds the maximum allowed characters. user_name: {user_name},  Length: {len(user_name)}, limit: {USERNAME_LENGTH_LIMIT}. Upload rejected."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="user_name length exceeds the maximum allowed characters",
-        )
-
-    if len(upload_comment) > UPLOAD_COMMENT_LENGTH_LIMIT:
-        logger.exception(
-            f"upload_comment length exceeds the maximum allowed characters. upload_comment: {upload_comment},  Length: {len(upload_comment)}, limit: {UPLOAD_COMMENT_LENGTH_LIMIT}. Upload rejected."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="upload_comment length exceeds the maximum allowed characters",
-        )
-
-    if len(optional_tag) > OPTIONAL_TAG_LENGTH_LIMIT:
-        logger.exception(
-            f"optional_tag length exceeds the maximum allowed characters. optional_tag: {optional_tag},  Length: {len(optional_tag)}, limit: {OPTIONAL_TAG_LENGTH_LIMIT}. Upload rejected."
-        )
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="optional_tag length exceeds the maximum allowed characters",
-        )
-
+    # FastAPI の標準 422 応答では detail[].input に生パスワードが含まれ得る。
+    # パスワードの検証はここで行い、固定メッセージを返す。
     if len(delete_password) > DELETE_PASSWORD_LENGTH_LIMIT:
         logger.exception(
             f"Delete password length exceeds the maximum allowed characters. Length: {len(delete_password)}, limit: {DELETE_PASSWORD_LENGTH_LIMIT}. Upload rejected."
@@ -418,6 +380,8 @@ def post_replays(
 
 @app.delete("/replays/{replay_id}")
 def delete_replays_replay_id(request: Request, replay_id: int, body: DeleteReplays):
+    # FastAPI の標準 422 応答では detail[].input に生パスワードが含まれ得る。
+    # パスワードの検証はここで行い、固定メッセージを返す。
     if len(body.delete_password) > DELETE_PASSWORD_LENGTH_LIMIT:
         logger.exception(
             f"Delete password length exceeds the maximum allowed characters. Length: {len(body.delete_password)}, limit: {DELETE_PASSWORD_LENGTH_LIMIT}. Upload rejected."
