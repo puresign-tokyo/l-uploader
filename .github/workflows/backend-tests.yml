@@ -36,3 +36,9 @@ jobs:
         run: >-
           docker run --rm l-uploader-backend-tests
           python -m unittest backend.tests.test_replay_expectations -v
+
+      - name: Test replay request validation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          docker run --rm l-uploader-backend-tests
+          python -m unittest backend.tests.test_replay_request_validation -v
