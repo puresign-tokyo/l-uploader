@@ -22,7 +22,7 @@ RUN --network=none pnpm nuxt:prepare && \
     rm -rf .output/server/node_modules/unhead && \
     cp -aL node_modules/unhead .output/server/node_modules/unhead
 
-FROM node:24.24.0-trixie-slim@sha256:dba4ec110a0d6a2f5c030319586a231e634325e344b80577e25f9cbf303aa6f7
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:5fdb66b60fd1637afb585b529db7d4a3c58df77d6deecae93e6fb918844497fe
 
 WORKDIR /app
 
@@ -36,5 +36,4 @@ ENV NODE_ENV=production
 
 USER 65532:65532
 
-ENTRYPOINT ["node"]
 CMD [".output/server/index.mjs"]
