@@ -2,6 +2,11 @@ export function Releases() {
   // 要素番号が小さいものほど最新であるようにすること
   const releases = [
     {
+      version: "1.3.1",
+      date: "2026-12-13",
+      changes: ["紅魔郷NC ver1.0.8 対応"],
+    },
+    {
       version: "1.3.0",
       date: "2026-10-17",
       changes: ["テストの整備<-いまさら？？"],
