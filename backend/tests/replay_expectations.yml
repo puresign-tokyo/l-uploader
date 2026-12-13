@@ -93,6 +93,238 @@ test_replay_parse:
           bombs: null
           rank: null
       parser_version: 1
+  th6nc_107_extra:
+    replay_file: th6nc_107_extra.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.7"
+      name: "WEF     "
+      shot_type: MarisaB
+      difficulty: 4
+      total_score: 612840930
+      timestamp: "2026-10-20T00:00:00"
+      slowdown: 0.06393194198608398
+      replay_type: full_game
+      spell_card_id: 0
+      stage_details:
+        - stage: 7
+          score: 612840930
+          power: null
+          lives: null
+          bombs: null
+          misses: null
+      parser_version: 1
+  th6nc_107_hard_challenge:
+    replay_file: th6nc_107_hard_challenge.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.7"
+      name: "WEF     "
+      shot_type: ReimuB
+      difficulty: 2
+      total_score: 135164900
+      timestamp: "2026-09-15T00:00:00"
+      slowdown: 0.04177093505859375
+      replay_type: nc_challenge
+      spell_card_id: 0
+      stage_details:
+        - stage: 1
+          score: 7817690
+          power: 92
+          lives: 2
+          bombs: 3
+          misses: 0
+        - stage: 2
+          score: 24706190
+          power: 128
+          lives: 2
+          bombs: 4
+          misses: -2
+        - stage: 3
+          score: 48900970
+          power: 128
+          lives: 2
+          bombs: 4
+          misses: -4
+        - stage: 4
+          score: 81954630
+          power: 128
+          lives: 2
+          bombs: 4
+          misses: -5
+        - stage: 5
+          score: 93465050
+          power: 128
+          lives: 2
+          bombs: 2
+          misses: -6
+        - stage: 6
+          score: 135164900
+          power: null
+          lives: null
+          bombs: null
+          misses: null
+      parser_version: 1
+  th6nc_107_lunatic:
+    replay_file: th6nc_107_lunatic.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.7"
+      name: "WEF     "
+      shot_type: ReimuB
+      difficulty: 3
+      total_score: 157523680
+      timestamp: "2026-09-10T00:00:00"
+      slowdown: 0.013256072998046875
+      replay_type: full_game
+      spell_card_id: 0
+      stage_details:
+        - stage: 1
+          score: 8767830
+          power: 67
+          lives: 2
+          bombs: 3
+          misses: null
+        - stage: 2
+          score: 30792530
+          power: 128
+          lives: 4
+          bombs: 4
+          misses: null
+        - stage: 3
+          score: 55484640
+          power: 128
+          lives: 5
+          bombs: 0
+          misses: null
+        - stage: 4
+          score: 100230420
+          power: 128
+          lives: 5
+          bombs: 1
+          misses: null
+        - stage: 5
+          score: 117591530
+          power: 128
+          lives: 4
+          bombs: 1
+          misses: null
+        - stage: 6
+          score: 157523680
+          power: null
+          lives: null
+          bombs: null
+          misses: null
+      parser_version: 1
+  th6nc_107_spellpractice:
+    replay_file: th6nc_107_spellpractice.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.7"
+      name: "WEF     "
+      shot_type: MarisaA
+      difficulty: -1
+      total_score: 7059610
+      timestamp: "2026-09-12T00:00:00"
+      slowdown: 1.5384674072265625
+      replay_type: spell_card
+      spell_card_id: 125
+      stage_details: []
+      parser_version: 1
+  th6nc_108_extra_challenge:
+    replay_file: th6nc_108_extra_challenge.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.8"
+      name: "NiHoHeYC"
+      shot_type: MarisaA
+      difficulty: 4
+      total_score: 307607880
+      timestamp: "2026-12-13T00:00:00"
+      slowdown: 0.09964704513549805
+      replay_type: nc_challenge
+      spell_card_id: 0
+      stage_details:
+        - stage: 7
+          score: 307607880
+          power: null
+          lives: null
+          bombs: null
+          misses: null
+      parser_version: 1
+  th6nc_108_lunatic:
+    replay_file: th6nc_108_lunatic.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.8"
+      name: "yachi800"
+      shot_type: ReimuB
+      difficulty: 3
+      total_score: 129367270
+      timestamp: "2026-12-13T00:00:00"
+      slowdown: 0.2477884292602539
+      replay_type: full_game
+      spell_card_id: 0
+      stage_details:
+        - stage: 1
+          score: 10490340
+          power: 81
+          lives: 3
+          bombs: 3
+          misses: null
+        - stage: 2
+          score: 32388950
+          power: 128
+          lives: 4
+          bombs: 4
+          misses: null
+        - stage: 3
+          score: 60219140
+          power: 128
+          lives: 7
+          bombs: 3
+          misses: null
+        - stage: 4
+          score: 89597470
+          power: 125
+          lives: 4
+          bombs: 3
+          misses: null
+        - stage: 5
+          score: 102262320
+          power: 128
+          lives: 2
+          bombs: 0
+          misses: null
+        - stage: 6
+          score: 129367270
+          power: null
+          lives: null
+          bombs: null
+          misses: null
+      parser_version: 1
+  th6nc_108_spellpractice:
+    replay_file: th6nc_108_spellpractice.rpy
+    exact: true
+    expect:
+      game_id: th6nc
+      game_version: "1.0.8"
+      name: "TeatTeto"
+      shot_type: MarisaA
+      difficulty: -1
+      total_score: 1164030
+      timestamp: "2026-12-13T00:00:00"
+      slowdown: 4.999995231628418
+      replay_type: spell_card
+      spell_card_id: 1
+      stage_details: []
+      parser_version: 1
   th7_09_extra:
     replay_file: th7_09_extra.rpy
     exact: true
