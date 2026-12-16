@@ -24,6 +24,7 @@ class TH06ncStageDetail(BaseModel, StageDetail):
 
 
 class TH06ncReplayInfo(BaseModel, ReplayInfo):
+    game_version: str = "1.0.7"
     name: str = ""
     shot_type: str = ""
     difficulty: int = -1
@@ -40,6 +41,7 @@ class TH06ncReplayInfo(BaseModel, ReplayInfo):
     def convert_to_dict(self):
         return {
             "game_id": "th6nc",
+            "game_version": self.game_version,
             "name": self.name,
             "shot_type": self.shot_type,
             "difficulty": self.difficulty,

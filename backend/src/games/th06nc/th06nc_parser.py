@@ -1,5 +1,5 @@
 from datetime import datetime
-from backend.src.parsers.py_code import th06nc
+from backend.src.parsers.py_code import th06nc, th06nc_108
 from backend.src.parsers.base_parser import BaseParser
 import tsadecode as td
 from backend.src.games.th06nc.th06nc_replay_info import TH06ncReplayInfo, TH06ncStageDetail
@@ -7,17 +7,24 @@ from backend.src.games.th06nc.th06nc_replay_info import TH06ncReplayInfo, TH06nc
 
 class TH06ncParser(BaseParser):
 
+    VERSIONED_HEADER = b"T6RP\x00\x02"
+
     def get_supported_game_id(self) -> str:
         return "th6nc"
 
     def can_parse(self, rep_raw: bytes) -> bool:
-        return rep_raw[:4] == b"T6RP" and rep_raw[4] == 0x0F
+        return rep_raw.startswith((b"T6RP\x0f", self.VERSIONED_HEADER))
 
     def parse(self, rep_raw: bytes):
         cryptdata = bytearray(rep_raw[0x13:])
         key = rep_raw[0x12]
         td.decrypt06(cryptdata, key)
-        replay = th06nc.Th06nc.from_bytes(cryptdata)
+        if rep_raw.startswith(self.VERSIONED_HEADER):
+            game_version = "1.0.8"
+            replay = th06nc_108.Th06nc108.from_bytes(cryptdata)
+        else:
+            game_version = "1.0.7"
+            replay = th06nc.Th06nc.from_bytes(cryptdata)
 
         shot_types = ["ReimuA", "ReimuB", "MarisaA", "MarisaB"]
 
@@ -29,6 +36,7 @@ class TH06ncParser(BaseParser):
         elif rep_raw[6] == 3:
             # スペルカード
             return TH06ncReplayInfo(
+                game_version=game_version,
                 shot_type=shot_types[rep_raw[7]],
                 difficulty=-1,
                 total_score=replay.file_header.score,
@@ -63,6 +71,7 @@ class TH06ncParser(BaseParser):
             replay_type = "stage_practice"
 
         r = TH06ncReplayInfo(
+            game_version=game_version,
             shot_type=shot_types[rep_raw[7]],
             difficulty=rep_raw[8],
             total_score=replay.file_header.score,

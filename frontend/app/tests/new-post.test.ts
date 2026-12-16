@@ -1,6 +1,9 @@
+import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mountSuspended, mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { flushPromises, type VueWrapper } from "@vue/test-utils";
+import { createVuetify } from "vuetify";
+import * as vuetifyComponents from "vuetify/components";
 import NewPost from "../pages/NewPost.vue";
 
 const { config, INPUT_LIMITS } = vi.hoisted(() => {
@@ -15,6 +18,7 @@ const { config, INPUT_LIMITS } = vi.hoisted(() => {
   return {
     INPUT_LIMITS,
     config: {
+      app: { baseURL: "/" },
       public: {
         httpProtocol: "http",
         backendHost: "localhost",
@@ -32,6 +36,9 @@ mockNuxtImport("useI18n", () => () => ({ t: (key: string) => key }));
 
 let wrapper: VueWrapper;
 const fetchMock = vi.fn();
+vi.mock("#build/fetch", () => ({
+  $fetch: (...args: unknown[]) => fetchMock(...args),
+}));
 const prefix = "pages.new_post.scripts.snack_bar.";
 
 function textField(name: string) {
@@ -71,9 +78,9 @@ async function validForm() {
 beforeEach(async () => {
   fetchMock.mockReset();
   config.public.recaptchaEnabled = false;
-  vi.stubGlobal("$fetch", fetchMock);
   wrapper = await mountSuspended(NewPost, {
     global: {
+      plugins: [createVuetify({ components: vuetifyComponents })],
       stubs: {
         VMain: { template: "<main><slot /></main>" },
         VSubheader: { template: "<div><slot /></div>" },
@@ -186,7 +193,9 @@ describe("投稿フォーム", () => {
       .setValue("d".repeat(INPUT_LIMITS.uploadCommentLengthLimit));
     await submit();
     expect(fetchMock).toHaveBeenCalledOnce();
-    const [url, options] = fetchMock.mock.calls[0];
+    const call = fetchMock.mock.lastCall;
+    assert(call, "投稿 API の呼び出しがありません");
+    const [url, options] = call;
     expect(url).toBe("http://localhost:8088/replays");
     expect(options.method).toBe("post");
     expect(Object.fromEntries(options.body.entries())).toMatchObject({
@@ -237,7 +246,7 @@ describe("投稿フォーム", () => {
     await validForm();
     await submit();
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock.mock.calls[0][1].body.get("recaptcha_token")).toBe(
+    expect(fetchMock.mock.lastCall?.[1].body.get("recaptcha_token")).toBe(
       "test-token",
     );
   });

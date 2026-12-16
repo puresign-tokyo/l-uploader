@@ -370,6 +370,7 @@ interface Th06Replay {
   optional_tag: string;
   filename: string;
   replay_meta: {
+    game_version?: string;
     name: string;
     shot_type: string;
     difficulty: string;
@@ -408,7 +409,7 @@ export function Th06ncTable(replay: Th06Replay) {
         full: "/images/full/th06nc.png",
         alt: "th06",
       },
-      name: "東方紅魔郷 〜 the Embodiment of Scarlet Devil: New Classic",
+      name: `東方紅魔郷 〜 the Embodiment of Scarlet Devil: New Classic ver ${replay.replay_meta.game_version ?? "1.0.7"}`,
     },
     filename: replay.filename,
     uploaded_at: new Date(replay.uploaded_at).toLocaleString("ja-JP", {

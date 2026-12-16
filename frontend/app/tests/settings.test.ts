@@ -3,6 +3,7 @@ import { mockNuxtImport } from "@nuxt/test-utils/runtime";
 import { useBackendUrl } from "../composables/Settings";
 
 const config = {
+  app: { baseURL: "/" },
   public: {
     httpProtocol: "http",
     backendHost: "api.example.test",
