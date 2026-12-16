@@ -90,7 +90,7 @@
 
 ## Valkey への切り替え
 
-キャッシュとレート制限には Valkey 8.1.11 を使用します。既存の接続設定を使えるよう、Compose のサービス名 `redis`、`REDIS_*` 環境変数、ビルドディレクトリ `redis/` は維持しています。Python クライアントには `valkey-py`（PyPI パッケージ名 `valkey`）を使用します。
+キャッシュとレート制限には Valkey 9.2.2 を使用します。既存の接続設定を使えるよう、Compose のサービス名 `redis`、`REDIS_*` 環境変数、ビルドディレクトリ `redis/` は維持しています。Python クライアントには `valkey-py`（PyPI パッケージ名 `valkey`）を使用します。
 
 キャッシュ用途のため、Redis の保存データは移行せず、Valkey は新しい `valkey_data` volume で開始します。切り替え直後はキャッシュが再生成され、レート制限カウンターはリセットされます。旧 `redis_data` volume は Compose 定義から外していますが、実際の volume は自動削除されません。切り替え後に不要になった旧 volume は個別に削除できます。
 
