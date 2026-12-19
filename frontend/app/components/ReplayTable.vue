@@ -331,26 +331,24 @@
                     "
                   />
 
-                  <a
+                  <v-btn
                     v-if="props.replayTable.replay_id"
-                    :href="`${backendUrl}/replays/${
-                      props.replayTable.replay_id
-                    }/file`"
-                    target="_blank"
-                    rel="noopener"
-                    style="text-decoration: none; color: inherit"
-                  >
-                    <v-icon
-                      icon="mdi-tray-arrow-down"
-                      variant="tonal"
-                      size="large"
-                      :title="
-                        i18nT(
-                          'components.replay_table.template.sub.download.title',
-                        )
-                      "
-                    />
-                  </a>
+                    icon="mdi-tray-arrow-down"
+                    variant="text"
+                    size="small"
+                    :loading="downloading"
+                    :title="
+                      i18nT(
+                        'components.replay_table.template.sub.download.title',
+                      )
+                    "
+                    :aria-label="
+                      i18nT(
+                        'components.replay_table.template.sub.download.title',
+                      )
+                    "
+                    @click="handleDownload"
+                  />
                 </div>
               </div>
             </div>
@@ -392,11 +390,11 @@
 <script setup lang="ts">
 import { useDisplay } from "vuetify";
 import { useI18n, useLocalePath } from "#imports";
-import { useBackendUrl } from "~/composables/Settings";
+import { useReplayDownload } from "~/composables/ReplayDownload";
 const { t: i18nT } = useI18n();
 const localePath = useLocalePath();
 const display = useDisplay();
-const backendUrl = useBackendUrl();
+const { downloadReplay, downloading } = useReplayDownload();
 
 interface ReplayTable {
   game_meta: {
@@ -431,6 +429,7 @@ const props = defineProps<{
 // })
 
 const emit = defineEmits<{
+  (e: "downloadError"): void;
   (e: "confirmDelete", payload: { filename: string; replay_id: string }): void;
   (
     e: "confirmShare",
@@ -443,4 +442,15 @@ const emit = defineEmits<{
     },
   ): void;
 }>();
+
+async function handleDownload() {
+  try {
+    await downloadReplay(
+      props.replayTable.replay_id,
+      props.replayTable.filename,
+    );
+  } catch {
+    emit("downloadError");
+  }
+}
 </script>

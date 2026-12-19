@@ -42,15 +42,12 @@
                 <v-icon>mdi-trash-can-outline</v-icon>
               </v-btn>
               <v-fab icon="mdi-share-variant" @click="shareDialog = true" />
-              <a
+              <v-fab
                 v-if="replayTable.replay_id"
-                :href="`${backendUrl}/replays/${replayTable.replay_id}/file`"
-                target="_blank"
-                rel="noopener"
-                style="text-decoration: none; color: inherit"
-              >
-                <v-fab icon="mdi-tray-arrow-down" />
-              </a>
+                icon="mdi-tray-arrow-down"
+                :loading="downloading"
+                @click="handleDownload"
+              />
             </div>
 
             <v-card class="d-flex flex-column my-8" elevation="4" replay>
@@ -491,6 +488,7 @@
 import { useDisplay } from "vuetify";
 import { I18nT, useI18n } from "vue-i18n";
 import { ClientOnly } from "#components";
+import { useReplayDownload } from "~/composables/ReplayDownload";
 import { useBackendUrl } from "~/composables/Settings";
 import DeleteDialog from "~/components/Dialogs/DeleteDialog.vue";
 import ShareDialog from "~/components/Dialogs/ShareDialog.vue";
@@ -561,6 +559,7 @@ interface ReplayTable {
 const route = useRoute();
 const router = useRouter();
 const loading = ref(true);
+const { downloadReplay, downloading } = useReplayDownload();
 const errorResponse = ref(false);
 const deleteDialog = ref(false);
 const shareDialog = ref(false);
@@ -608,8 +607,9 @@ async function refreshReplay() {
         method: "get",
       },
     );
-    if (tableComponents[response?.game_id]) {
-      replayTable = tableComponents[response?.game_id](response);
+    const parseTable = tableComponents[response?.game_id];
+    if (parseTable) {
+      replayTable = parseTable(response);
     } else {
       replayTable = ErrorTable(response);
     }
@@ -647,6 +647,18 @@ const openSnackBar = async (payload: {
     router.push("/");
   }
 };
+
+async function handleDownload() {
+  try {
+    await downloadReplay(replayTable.replay_id, replayTable.filename);
+  } catch {
+    await openSnackBar({
+      success: false,
+      message: i18nT("pages.replays.replay_id.scripts.snack_bar.payload.error"),
+      page_reload: false,
+    });
+  }
+}
 
 watch(locale, () => {
   refreshReplay();
