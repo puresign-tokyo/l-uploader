@@ -81,10 +81,13 @@
 
 - ```
   GET /replays/{replay_id}/file
+  L-Uploader-Replay-Download: 1
   ```
-- リプレイファイルを返す
+- `L-Uploader-Replay-Download: 1` を指定するとリプレイファイルを返す。自動ダウンロードでも同じヘッダを使用できる
 - 応答
   - ファイル応答（`filename` は `{game_id}_ud{replay_id変換}.rpy`）
+  - 303: ヘッダがないか値が異なる場合はフロントエンドの `/replays/{replay_id}` へリダイレクト
+  - ファイル応答と 303 の両方に `Cache-Control: no-store` と `Vary: L-Uploader-Replay-Download` を付与
   - エラー
     - 404: ファイルまたはレコードが存在しない
 
