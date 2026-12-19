@@ -2,6 +2,13 @@ export function Releases() {
   // 要素番号が小さいものほど最新であるようにすること
   const releases = [
     {
+      version: "1.4.1",
+      date: "2026-12-19",
+      changes: [
+        "リプレイDLリンクを直接貼るとメタページへリダイレクトするようにした",
+      ],
+    },
+    {
       version: "1.4.0",
       date: "2026-12-16",
       changes: ["アップロード制限機構の大幅な変更"],
