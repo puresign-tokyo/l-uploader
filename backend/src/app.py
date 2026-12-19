@@ -119,6 +119,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
 )
 
 log_manager.init_logger_alcostg(logging.INFO)
@@ -259,28 +260,44 @@ def get_replays_replay_id(request: Request, replay_id: int):
 
 
 @app.get("/replays/{replay_id}/file")
-def get_replays_replay_id_file(replay_id: int):
+def get_replays_replay_id_file(request: Request, replay_id: int):
+    download_header = "L-Uploader-Replay-Download"
+    headers = {"Cache-Control": "no-store", "Vary": download_header}
+    if request.headers.get(download_header) != "1":
+        return RedirectResponse(
+            f"{ALLOW_ORIGIN.rstrip('/')}/replays/{replay_id}",
+            status_code=status.HTTP_303_SEE_OTHER,
+            headers=headers,
+        )
+
     try:
         result = Usecase.download_replay(replay_id)
     except Exception as e:
         logger.exception(e)
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, headers=headers
+        )
 
     if result["state"] == "replay_not_found_in_postgres":
         logger.info(f"replay_id {replay_id} is not found in postgres")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="replay is not found"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="replay is not found",
+            headers=headers,
         )
 
     if result["state"] == "replay_not_found_in_directory":
         logger.info(f"replay_id {replay_id} is not found in directory")
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="replay is not found"
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="replay is not found",
+            headers=headers,
         )
 
     return FileResponse(
         result["path"],
         filename=result["filename"],
+        headers=headers,
     )
 
 

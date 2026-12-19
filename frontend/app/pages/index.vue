@@ -148,6 +148,7 @@
             :replayTable="getReplayTable(replay.game_id)(replay)"
             @confirmDelete="openDeleteDialog"
             @confirmShare="openShareDialog"
+            @downloadError="openSnackBar({ success: false })"
           />
           <v-pagination
             class="d-flex"

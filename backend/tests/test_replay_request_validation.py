@@ -3,6 +3,7 @@
 from importlib import import_module
 import json
 import os
+from pathlib import Path
 import sys
 from types import ModuleType
 from unittest import IsolatedAsyncioTestCase
@@ -27,7 +28,11 @@ class TestReplayRequestValidation(IsolatedAsyncioTestCase):
         }), patch.dict(sys.modules, {usecase.__name__: usecase}):
             cls.api = import_module("backend.src.app")
 
-    async def request(self, method, path, *, query=(), body=b"", headers=()):
+    async def request(self, method, path, **kwargs):
+        status, _, payload = await self.raw_request(method, path, **kwargs)
+        return status, json.loads(payload)
+
+    async def raw_request(self, method, path, *, query=(), body=b"", headers=()):
         messages = []
 
         async def receive():
@@ -50,7 +55,51 @@ class TestReplayRequestValidation(IsolatedAsyncioTestCase):
             message["body"] for message in messages
             if message["type"] == "http.response.body"
         )
-        return messages[0]["status"], json.loads(payload)
+        start = messages[0]
+        return start["status"], dict(start["headers"]), payload
+
+    async def test_replay_file_redirects_without_download_header(self):
+        with patch.object(self.api.Usecase, "download_replay") as download:
+            for request_headers in ((), ((b"l-uploader-replay-download", b"0"),)):
+                with self.subTest(headers=request_headers):
+                    status, headers, _ = await self.raw_request(
+                        "GET", "/replays/123/file", headers=request_headers
+                    )
+                    self.assertEqual(status, 303)
+                    self.assertEqual(headers[b"location"], b"http://localhost/replays/123")
+                    self.assertEqual(headers[b"cache-control"], b"no-store")
+                    self.assertIn(b"l-uploader-replay-download", headers[b"vary"].lower())
+            download.assert_not_called()
+
+    async def test_replay_file_download_with_cors(self):
+        path = "/replays/123/file"
+        origin = b"http://localhost"
+
+        status, headers, _ = await self.raw_request("OPTIONS", path, headers=(
+            (b"origin", origin),
+            (b"access-control-request-method", b"GET"),
+            (b"access-control-request-headers", b"l-uploader-replay-download"),
+        ))
+        self.assertEqual(status, 200)
+        self.assertEqual(headers[b"access-control-allow-origin"], origin)
+        self.assertIn(b"l-uploader-replay-download", headers[b"access-control-allow-headers"].lower())
+
+        replay = Path(__file__).parent / "replays" / "th6_02_st3_prac.rpy"
+        result = {"state": "success", "path": replay, "filename": "th6_ud007b.rpy"}
+        with patch.object(self.api.Usecase, "download_replay", return_value=result) as download:
+            status, headers, body = await self.raw_request("GET", path, headers=(
+                (b"origin", origin),
+                (b"l-uploader-replay-download", b"1"),
+            ))
+            download.assert_called_once_with(123)
+        self.assertEqual(status, 200)
+        self.assertEqual(body, replay.read_bytes())
+        self.assertEqual(headers[b"content-disposition"], b'attachment; filename="th6_ud007b.rpy"')
+        self.assertEqual(headers[b"access-control-allow-origin"], origin)
+        self.assertIn(b"content-disposition", headers[b"access-control-expose-headers"].lower())
+        self.assertEqual(headers[b"cache-control"], b"no-store")
+        vary = {name.strip() for name in headers[b"vary"].lower().split(b",")}
+        self.assertEqual(vary, {b"l-uploader-replay-download", b"origin"})
 
     async def test_get_optional_tag_defaults_and_length(self):
         for path, usecase, result in (
